@@ -24,26 +24,39 @@ export type CoursesStore = {
   addCourse: (course: Course) => void;
   deleteCourse: (courseId: string) => void;
   updateCourse: (course: Course) => void;
+  setCourses: (courses_: Course[]) => void;
 };
 
 // each of these modification methods creates and sets a new CourseStore context object
 export const useCoursesStore = create<CoursesStore>((set) => ({
-  courses: coursesJson,
-  addCourse: (course) =>
-    set((state: CoursesStore) => ({
-      courses: [
+  courses:[], //coursesJson,
+
+  addCourse: (course: Course) =>
+    set((state) => ({
+      courses: [...state.courses, course],
+    /*set((state: CoursesStore) => ({
+     courses: [
         ...state.courses,
         { ...emptyCourse, ...course, _id: crypto.randomUUID() },
-      ],
-    })),
-  deleteCourse: (courseId) =>
+      ],*/
+      
+  })),
+
+  deleteCourse: (courseId: string|number) =>
     set((state) => ({
       courses: state.courses.filter((course) => course._id !== courseId),
-    })),
-  updateCourse: (course) =>
+  })),
+
+  updateCourse: (course: Course) =>
     set((state) => ({
       courses: state.courses.map((c) => (c._id === course._id ? course : c)),
-    })),
+  })),
+
+  setCourses: (courses_: Course[]) =>
+    set((state) => ({
+      courses: courses_,
+  })),
+
 }));
 
 export { emptyCourse };

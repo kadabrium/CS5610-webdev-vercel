@@ -1,133 +1,142 @@
 "use client";
 import CourseCard from "./CourseCard";
-import * as db from "../database";
-import { useState } from "react";
+//import * as db from "../database";
+import { useState, useEffect } from "react";
 import {
-  CoursesStore,
-  emptyCourse,
-  useCoursesStore,
-  type Course,
+  CoursesStore, emptyCourse, useCoursesStore, type Course,
 } from "../store/coursesStore";
 import { useAccountContext } from "../account/AccountContext";
+import axios from "axios";
+import * as client from "../courses/client";
 
+// each method called by a UI element event acts on both local (::store)
+// and backend (::client) data.
+// Call ::client first, which sends an axios request to the link declared in
+// backend ::routes. This calls ::dao for data, and sends response back to client.
+// ::client then returns the processed data, and with this the UI separately calls
+// an update to the local ::store
 export default function Dashboard() {
-  const courses = useCoursesStore((state: CoursesStore) => state.courses);
-  const addCourse = useCoursesStore((state) => state.addCourse);
-  const updateCourse = useCoursesStore((state) => state.updateCourse);
-  
-  const [course, setCourse] = useState<Course>(emptyCourse);
-
   const { currentUser } = useAccountContext();
-  const visibleCourses = currentUser? courses.filter((c) =>
-        db.enrollments.some(
-          (enrollment) =>
-            enrollment.user === currentUser._id && enrollment.course === c._id,
-        ),
-      )
-    : courses;
-  
-  const [displayedList, setDisplayedList] = useState(visibleCourses);
+  const courses: Course[] = useCoursesStore((state: CoursesStore) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
+  // startup: load backend data into store
+  useEffect(() => {
+    const loadAll = async () => {
+      if (currentUser)setCourses(await client.findMyCourses());
+      else setCourses(await client.fetchAllCourses());
+    };
+    try { loadAll(); }
+    catch (error) {
+      if (axios.isAxiosError<{message: string}>(error)) {
+        console.log(error.response?.data?.message ?? error.message);
+      } 
+      else {
+        console.log("Unknown error");
+      }
+    }
+  }, [currentUser]);
 
-  return (
-    <div id="wd-dashboard">
-      <h1 id="wd-dashboard-title">Dashboard</h1>
-      <hr />
-      <h5 className="flex flex-wrap items-center gap-2">
-        New Course
-        <button
-          type="button"
-          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-          id="wd-add-new-course-click"
-          onClick={() => addCourse(course)}
-        >
-          Add
-        </button>
-        <button
-          type="button"
-          className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
-          id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
-        >
-          Update
-        </button>
-      </h5>
+  const [course, setCourse] = useState<Course>(emptyCourse);
+  const addCourse = useCoursesStore((state) => state.addCourse);
+  const onAddCourse = async () => {
+    const newCourse = await client.createCourse(course);
+    addCourse(newCourse);
+  };
 
-      {/*edit inputs*/}
-      <input
-        className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.name}
-        onChange={(e) => setCourse({ ...course, name: e.target.value })}
-        id="wd-course-name"
-      />
-      <textarea
-        className="mb-3 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        rows={5}
-        value={course.description}
-        onChange={(e) =>
-          setCourse({ ...course, description: e.target.value })
-        }
-        id="wd-course-description"
-      />
-      <input
-        className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        value={course.number}
-        onChange={(e) => setCourse({ ...course, number: e.target.value })}
-        id="wd-course-number"
-      />
-      <input
-        className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
-        type="date"
-        value={course.startDate}
-        onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
-        id="wd-course-date"
-      />
+  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
+  const onDeleteCourse = async (courseId: string) => {
+    await client.deleteCourse(courseId);
+    deleteCourse(courseId);
+  };
 
-      {/*enrollment button*/}
+  const updateCourse = useCoursesStore((state) => state.updateCourse);
+  const onUpdateCourse = async () => {
+    const saved = await client.updateCourse(course);
+    updateCourse(saved);
+  };
+
+  return ( <div id="wd-dashboard">
+    <h1 id="wd-dashboard-title">Dashboard</h1>
+    <hr />
+    <h5 className="flex flex-wrap items-center gap-2">
+      New Course
       <button
-          type="button"
-          className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-          id="wd-add-new-course-click"
-          onClick = {()=>{displayedList.length == visibleCourses.length? setDisplayedList(courses) : setDisplayedList(visibleCourses)}}
-        >
-          Enrollments
-        </button>
-
-      <hr />
-      <h2 id="wd-dashboard-published">Published Courses ({visibleCourses.length})</h2>
-      <hr />
-      <div
-        id="wd-dashboard-courses"
-        className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+        type="button"
+        className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
+        id="wd-add-new-course-click"
+        onClick={() => onAddCourse()}
       >
-        {displayedList.map((c: Course) => (
-          <CourseCard
-            key={c._id}
-            course={c}
-            onEdit={() => setCourse(c)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/*export default function Dashboard() {
-  const courses = db.courses;
-  return (
-    <div id="wd-dashboard">
-      <h1 id="wd-dashboard-title">Dashboard</h1>
-      <hr />
-      <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
-      <hr />
-      <div
-        id="wd-dashboard-courses"
-        className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+        Add
+      </button>
+      <button
+        type="button"
+        className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
+        id="wd-update-course-click"
+        onClick={() => onUpdateCourse()}
       >
-        {courses.map((course) => (
-          <CourseCard key={course._id} {...course} />
-        ))}
-      </div>
+        Update
+      </button>
+    </h5>
+
+    {/*edit inputs*/}
+    <input
+      className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+      value={course.name}
+      onChange={(e) => setCourse({ ...course, name: e.target.value })}
+      id="wd-course-name"
+    />
+    <textarea
+      className="mb-3 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+      rows={5}
+      value={course.description}
+      onChange={(e) =>
+        setCourse({ ...course, description: e.target.value })
+      }
+      id="wd-course-description"
+    />
+    <input
+      className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+      value={course.number}
+      onChange={(e) => setCourse({ ...course, number: e.target.value })}
+      id="wd-course-number"
+    />
+    <input
+      className="mb-2 mt-2 block w-full max-w-xl rounded border border-neutral-300 px-3 py-1.5"
+      type="date"
+      value={course.startDate}
+      onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
+      id="wd-course-date"
+    />
+
+    {/*enrollment button*/}
+    <button
+        type="button"
+        className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
+        id="wd-add-new-course-click"
+        onClick = {()=>{
+          //courses.length == visibleCourses.length? setDisplayedList(courses) : setDisplayedList(visibleCourses)
+          setCourses(courses);
+        }}
+      >
+        Enrollments
+      </button>
+
+    <hr />
+    <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
+    <hr />
+    <div
+      id="wd-dashboard-courses"
+      className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+    >
+      {courses.map((c: Course) => (
+        <CourseCard
+          key={c._id}
+          course={c}
+          onEdit={() => setCourse(c)}
+          onDelete={() => onDeleteCourse(c._id)}
+        />
+      ))}
     </div>
-  );
-}
-*/
+
+</div>);}
+

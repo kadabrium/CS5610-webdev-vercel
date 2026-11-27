@@ -2,13 +2,18 @@
 import {type ReactNode, useState } from "react";
 import GreenCheckmark from "./GreenCheckmark";
 import { useModulesStore, type CourseModule, type ModulesStore } from "@/app/(kambaz)/store/modulesStore";
-//import * as db from "../../../database";
+import * as client from "../../client";
 
 
 // module title or input box, called by page
 // children: lessons, extra: edit buttons(?)
 export default function Module({mod, extra, children}: {mod: CourseModule, extra?: ReactNode, children?: ReactNode}) {
+  
   const updateModule = useModulesStore((state: ModulesStore) => state.updateModule);
+    const onUpdateModule = async (mod: CourseModule) => {
+    const saved = await client.updateModule(mod);
+    updateModule(saved);
+  };
   
   if (!mod.editing) {
     return (
@@ -33,7 +38,7 @@ export default function Module({mod, extra, children}: {mod: CourseModule, extra
               onChange={(e) => updateModule({ ...mod, name: e.target.value })}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                  updateModule({ ...mod, editing: false });
+                  onUpdateModule({ ...mod, editing: false });
                 }
               }}/>
           </span>

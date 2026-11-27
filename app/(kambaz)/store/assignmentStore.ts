@@ -15,20 +15,23 @@ export type AsmItemData = {
 
 export type AsmStore = {
     asms: AsmItemData[];
-    addAssignment: (asm: Omit<AsmItemData, "_id">) => void;
+    setAssignments: (asms: AsmItemData[]) => void;
+    addAssignment: (asm: AsmItemData) => void;
     delAssignment: (id: string) => void;
    // updateAssignment: (asm: AsmItemData) => void;
     editAssignment: (asmId: string, newData: Omit<AsmItemData, "_id">) => void;
 }
 
 export const useAsmStore = create<AsmStore>((set) => ({
-  asms: asmJson as AsmItemData[],
+  asms: [], // loaded from backend with useeffect //asmJson as AsmItemData[],
+
+  setAssignments: (asms: AsmItemData[]) => set({ asms }),
  
   // add from editor fields: 
-  addAssignment: (asm: Omit<AsmItemData, "_id">) =>
+  addAssignment: (asm: AsmItemData/*Omit<AsmItemData, "_id">*/) =>
     set((state: AsmStore) => ({
       ...state,
-      asms: [
+      asms: [...state.asms, asm],/*[
         ...state.asms,
         { _id: crypto.randomUUID(),
           title: asm.title,
@@ -38,7 +41,7 @@ export const useAsmStore = create<AsmStore>((set) => ({
           due: asm.due ?? "2026-11-09",
           available: asm.available?? "2026-10-25"
         }
-      ]
+      ]*/
     })),
 
   delAssignment: (asmId) =>
@@ -47,11 +50,6 @@ export const useAsmStore = create<AsmStore>((set) => ({
       asms: state.asms.filter((m) => m._id !== asmId),
     })),
 
-  /*updateAssignment: (asm) =>
-    set((state) => ({
-      asms: state.asms.map((m) => (m._id === asm._id ? asm : m)),
-    })),*/
-
   // overwrite old one with same id
   editAssignment: (asmId: string, newData: Omit<AsmItemData, "_id">) =>
     set((state) => ({
@@ -59,4 +57,9 @@ export const useAsmStore = create<AsmStore>((set) => ({
         item._id === asmId ? { ...newData, _id: item._id } : item,
       ),
     })),
+  
+  /*updateAssignment: (asm) =>
+    set((state) => ({
+      asms: state.asms.map((m) => (m._id === asm._id ? asm : m)),
+    })),*/
 }));

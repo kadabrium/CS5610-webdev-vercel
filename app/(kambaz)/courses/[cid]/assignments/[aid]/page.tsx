@@ -3,28 +3,44 @@ import Link from "next/link";
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
-//import * as db from "../../../../database";
+import * as client from "../../../client";
 import { useAsmStore, type AsmItemData, type AsmStore } from "@/app/(kambaz)/store/assignmentStore";
 
 // assignment editing page
 // save button adds edited assignment to store list
-//type asAID = { params: Promise<{ cid: string, aid: string }>; }
 export default function AssignmentEditor( /*{ params }: asAID*/) {
-  //const {cid, aid} = await params;
   const { cid, aid } = useParams();
-  const currAsm = useAsmStore((state: AsmStore) => state.asms).find((a) => a._id === aid);
-  const editAssignment = useAsmStore((state: AsmStore) => state.editAssignment);
-  const addAssignment = useAsmStore((state) => state.addAssignment);
-
   const isNew = aid == "new";
+  const currAsm = useAsmStore((state: AsmStore) => state.asms).find((a) => a._id === aid);
 
-  // cache state vars for Assignment Name, Description, Points, and Due Date
+  // cache vars for Assignment Name, Description, Points, and Due Date
   const [currTitle, setCurrTitle] = useState(currAsm?.title ?? "New Assignment");
   const [currDesc, setCurrDesc] = useState(currAsm?.description ?? "Enter description for new assignment");
   const [currDue, setCurrDue] = useState(currAsm?.due ?? "2026-10-25");
   const [currAvail, setCurrAvail] = useState(currAsm?.available ?? "2026-10-25");
   const [currPoints, setCurrPoints] = useState(currAsm?.points ?? 100);
-  
+
+  const editAssignment = useAsmStore((state: AsmStore) => state.editAssignment);
+  const onUpdateAssignment = async () => {
+    if (!aid || typeof aid != "string") return;
+    const assignment = {_id: aid};
+    const saved = await client.updateAssignment(assignment);
+    editAssignment(aid, saved);
+  };
+
+  const addAssignment = useAsmStore((state) => state.addAssignment);
+  const onAddAssignment = async () => {
+    const draft = {
+      title: currTitle, 
+      course: String(cid), 
+      description: currDesc, 
+      due: currDue, available: currAvail, points: currPoints
+    };
+    if (!cid || typeof cid != "string") return;
+    const created = await client.createAssignmentForCourse(cid, draft);
+    addAssignment(created);
+  };
+
    
   return (
     <div id="wd-assignments-editor">
@@ -171,9 +187,7 @@ export default function AssignmentEditor( /*{ params }: asAID*/) {
       <Link id="wd-save"
        className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
        href={`/courses/${cid}/assignments`}
-       onClick={()=> isNew? 
-        addAssignment({title: currTitle, course: String(cid), description: currDesc, due: currDue, available: currAvail, points: currPoints})
-      : editAssignment(String(aid), {title: currTitle, course: String(cid), description: currDesc, due: currDue, available: currAvail, points: currPoints})}>
+       onClick={()=> isNew? onAddAssignment() : onUpdateAssignment()}>
         
         <FaPlus />Save
       </Link>

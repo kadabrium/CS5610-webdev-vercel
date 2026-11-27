@@ -2,18 +2,24 @@ import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import { useParams } from "next/navigation";
 import { ModulesStore, useModulesStore } from "../../../store/modulesStore";
+import * as client from "../../client";
 
 // widget for adding a single new module to the list
 export default function ModuleEditor() {
-  const addModule = useModulesStore((state: ModulesStore) => state.addModule);
-
   const { cid } = useParams();
 
   const [show, setShow] = useState(false);
   const [moduleName, setModuleName] = useState("");
-  
-  return (
-    <>
+
+  const addModule = useModulesStore((state: ModulesStore) => state.addModule);
+  const onAddModule = async () => {
+    if (!cid || typeof cid != "string") return;
+    const created = await client.createModuleForCourse(cid, {
+      name: moduleName,
+    });
+    addModule(created);
+  };
+  return (<>
       <button
         type="button"
         className="inline-flex items-center gap-1 rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
@@ -22,6 +28,7 @@ export default function ModuleEditor() {
       >
         <FaPlus /> Module
       </button>
+
       {show && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
@@ -36,7 +43,7 @@ export default function ModuleEditor() {
                 className="text-2xl leading-none text-neutral-500"
                 aria-label="Close"
               >
-                ×
+                x
               </button>
             </div>
 
@@ -65,7 +72,7 @@ export default function ModuleEditor() {
               <button
                 type="button"
                 onClick={() => {
-                  addModule({ name: moduleName, course: String(cid) });
+                  onAddModule();
                   setModuleName("");
                   setShow(false);
                 }}
@@ -78,6 +85,4 @@ export default function ModuleEditor() {
           </div>
         </div>
       )}
-    </>
-  );
-}
+</>);}
