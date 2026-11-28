@@ -16,9 +16,9 @@ export default function Lab5() {
       <a id="wd-welcome-link" href={backend}>
         Welcome
       </a>
+      <Environment/>
       <PathParameters/>
       <QueryParameters/>
-      <Environment/>
       <HttpClient/>
       <WorkingWithRemoteObjects/>
       {/*<WorkingWithRemoteObjectsAsynchronously/>*/}
