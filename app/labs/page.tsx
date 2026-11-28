@@ -3,7 +3,7 @@ export default function Labs() {
   return (
     
     <div id="wd-labs">
-      <h1>Labs</h1>
+      <h1>Labs Xiaotian Li</h1>
       <ul>
         <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
@@ -21,6 +21,8 @@ export default function Labs() {
           <Link href="/labs/lab5">Lab 5: Express.js Backend</Link>
         </li>
         <li> <Link id="wd-github" href="https://github.com/kadabrium/CS5610-webdev-vercel">Github</Link> </li>
+        <li> <Link id="wd-github-back" href="https://github.com/kadabrium/CS5610-webdev-express">Backend Github</Link> </li>
+        <li> <Link id="wd-deploy-back" href="https://cs5610-webdev-express-xiaotial.onrender.com">Backend deployment</Link> </li>
       </ul>
     </div>
     
