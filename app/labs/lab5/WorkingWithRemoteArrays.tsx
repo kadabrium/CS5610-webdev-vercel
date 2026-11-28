@@ -3,7 +3,7 @@ import { useState } from "react";
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 
 const API = `${HTTP_SERVER}/lab5/todos`;
-export default function WorkingWithRemoveArrays() {
+export default function WorkingWithRemoteArrays() {
   const [todo, setTodo] = useState({ id: "1", title: " ", description: " ", completed: false });
 
   return (<div>

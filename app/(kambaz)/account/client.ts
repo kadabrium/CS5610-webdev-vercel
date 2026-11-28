@@ -8,6 +8,13 @@ export type Credentials = {
   username: string; password: string
 };
 
+export const reqListAllUsers = async() => {
+  const response = await axiosWithCredentials.get(
+    `${USERS_API}`,
+  );
+  return response.data;
+}
+
 export const signin = async (credentials: Credentials) => {
   const response = await axiosWithCredentials.post(
     `${USERS_API}/signin`,

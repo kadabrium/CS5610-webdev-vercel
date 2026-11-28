@@ -8,7 +8,7 @@ import { useModulesStore, type CourseModule, type ModulesStore } from "@/app/(ka
 import ModulesControls from "./ModulesControls";
 import * as client from "../../client";
 
-
+// displayed both as its own page and mested in course home
 export default function Modules() {
   // list of modules under curr course
   const { cid } = useParams();

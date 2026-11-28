@@ -2,20 +2,19 @@
 import { createContext, useContext, useState, type ReactNode, Context } from "react";
 import usersJson from "../database/users.json";
 
-export type User = (typeof usersJson)[number];
-/*{
-    "_id": "123",
-    "username": "iron_man",
-    "password": "stark123",
-    "firstName": "Tony",
-    "lastName": "Stark",
-    "email": "tony@stark.com",
-    "role": "STUDENT",
-    "loginId": "001234561S",
-    "section": "S101",
-    "lastActivity": "2020-10-01",
-    "totalActivity": "10:21:32"
-  },*/
+export type User = {
+    "_id": string,
+    "username": string,
+    "password":string,
+    "loginId": string,
+    "firstName"?: string,
+    "lastName"?: string,
+    "email"?: string,
+    "role"?: string,
+    "section"?: string,
+    "lastActivity"?: string,
+    "totalActivity"?: string
+  };
 
 export const emptyUser = {
   "_id": "",
@@ -38,7 +37,7 @@ type AccountContextValue = {
 
 const AccountContext: Context<AccountContextValue|null> = createContext<AccountContextValue|null>(null);
 
-// provider is a wrapper html-like element that passes context variables to children html elements
+// provider is a wrapper react element that passes context variables to children html elements
 // callers call <AccountProvider>{/*children*/}</AccountProvider>
 // and then children elements each call useAccountContext
 // additional methods other than set() also defined here and passed in value=

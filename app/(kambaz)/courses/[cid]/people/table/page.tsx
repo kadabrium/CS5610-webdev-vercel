@@ -1,16 +1,55 @@
 "use client"
 import { FaUserCircle } from "react-icons/fa";
-import * as db from "../../../../database";
+import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
+import { useEnrollStore, EnrollStore, type UserEnrollData } from "@/app/(kambaz)/store/enrollmentsStore";
+import * as client from "@/app/(kambaz)/account/client";
+import * as courseClient from "../../../client"
+import { User } from "@/app/(kambaz)/account/AccountContext";
+import axios from "axios";
 
 export default function PeopleTable() {
   const { cid } = useParams();
-  const { users, enrollments } = db;
-  const enrolled = users.filter((usr) =>
-    enrollments.some(
+
+  const enrolls: UserEnrollData[] = useEnrollStore((store: EnrollStore) => store.enrollments);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  
+  useEffect(() => {
+    const loadAllUsers = async () => {
+      try {
+        const all = await client.reqListAllUsers();
+        setAllUsers(all);
+      }
+      catch (error) {
+        if (axios.isAxiosError<{message: string}>(error)) {
+          console.log(error.response?.data?.message ?? error.message);
+        } 
+        else console.log("Unknown error");
+      }
+    };
+    loadAllUsers();
+
+    const loadEnrolls = async () => {
+      try {
+        const enrollments = await courseClient.listEnrollmentsForCourse(cid as string);
+        useEnrollStore.getState().setEnrollments(enrollments);
+      } 
+      catch (error) {
+        if (axios.isAxiosError<{message: string}>(error)) {
+          console.log(error.response?.data?.message ?? error.message);
+        } 
+        else console.log("Unknown error");
+      }
+    };
+    loadEnrolls();
+  }, []);
+
+  const enrolled = allUsers.filter((usr) =>
+    enrolls.some(
       (enrollment) => enrollment.user === usr._id && enrollment.course === cid,
     ),
   );
+
   return (
     <div id="wd-people-table" className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">

@@ -15,25 +15,39 @@ import * as client from "../courses/client";
 // backend ::routes. This calls ::dao for data, and sends response back to client.
 // ::client then returns the processed data, and with this the UI separately calls
 // an update to the local ::store
+
 export default function Dashboard() {
   const { currentUser } = useAccountContext();
+  // toggle regular view (user's list + edit/delete) and enroll edit view (full list +enroll/unenroll)
+  const [editingEnroll, setEditingEnroll] = useState(false);
+
+  // keep both lists as state fields
+  // user 
   const courses: Course[] = useCoursesStore((state: CoursesStore) => state.courses);
   const setCourses = useCoursesStore((state) => state.setCourses);
+  // all
+  const [allCourses, setAllCourses] = useState<Course[]>([]);
+
   // startup: load backend data into store
   useEffect(() => {
     const loadAll = async () => {
-      if (currentUser)setCourses(await client.findMyCourses());
-      else setCourses(await client.fetchAllCourses());
-    };
-    try { loadAll(); }
-    catch (error) {
-      if (axios.isAxiosError<{message: string}>(error)) {
-        console.log(error.response?.data?.message ?? error.message);
-      } 
-      else {
-        console.log("Unknown error");
+      try {
+        const all = await client.fetchAllCourses();
+        setAllCourses(all);
+
+        if (currentUser) { 
+          setCourses(await client.findMyCourses()); 
+        }
+        else setCourses(all);
       }
-    }
+      catch (error) {
+        if (axios.isAxiosError<{message: string}>(error)) {
+          console.log(error.response?.data?.message ?? error.message);
+        } 
+        else console.log("Unknown error");
+      }
+    };
+    loadAll();
   }, [currentUser]);
 
   const [course, setCourse] = useState<Course>(emptyCourse);
@@ -41,18 +55,36 @@ export default function Dashboard() {
   const onAddCourse = async () => {
     const newCourse = await client.createCourse(course);
     addCourse(newCourse);
+    setAllCourses((prev) => [...prev, newCourse]);
   };
 
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const onDeleteCourse = async (courseId: string) => {
     await client.deleteCourse(courseId);
     deleteCourse(courseId);
+    setAllCourses((prev) => prev.filter((c) => c._id !== courseId));
   };
 
   const updateCourse = useCoursesStore((state) => state.updateCourse);
   const onUpdateCourse = async () => {
     const saved = await client.updateCourse(course);
     updateCourse(saved);
+    setAllCourses((prev) => prev.map((c) => c._id === saved._id ? saved : c));
+  };
+
+  // check if a particular course is enrolled, so the button
+  // and method for the opposite action is rendered
+  const enrolledIds = new Set(courses.map((c) => c._id));
+  // action handle itself is passed to coursecard button
+  const perCourseToggleEnroll = async (c: Course) => {
+    if (enrolledIds.has(c._id)) {
+      await client.unenrollFromCourse(c._id);
+      deleteCourse(c._id);   
+    } 
+    else {
+      await client.enrollIntoCourse(c._id);
+      addCourse(c);
+    }
   };
 
   return ( <div id="wd-dashboard">
@@ -112,28 +144,31 @@ export default function Dashboard() {
     <button
         type="button"
         className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-        id="wd-add-new-course-click"
+        id="wd-edit-enroll"
         onClick = {()=>{
-          //courses.length == visibleCourses.length? setDisplayedList(courses) : setDisplayedList(visibleCourses)
-          setCourses(courses);
+          setEditingEnroll(!editingEnroll);
         }}
       >
         Enrollments
       </button>
 
     <hr />
-    <h2 id="wd-dashboard-published">Published Courses ({courses.length})</h2>
+    <h2 id="wd-dashboard-published">Published Courses: ({(editingEnroll? allCourses : courses).length})</h2>
     <hr />
     <div
       id="wd-dashboard-courses"
       className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
     >
-      {courses.map((c: Course) => (
+      {
+      (editingEnroll? allCourses : courses).map((c: Course) => (
         <CourseCard
           key={c._id}
           course={c}
           onEdit={() => setCourse(c)}
           onDelete={() => onDeleteCourse(c._id)}
+          editingEnroll={editingEnroll}
+          enrolled={enrolledIds.has(c._id)}
+          onToggleEnroll={() => perCourseToggleEnroll(c)}
         />
       ))}
     </div>

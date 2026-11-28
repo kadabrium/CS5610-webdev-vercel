@@ -2,13 +2,16 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCoursesStore, type Course } from "../store/coursesStore";
 
-export type CourseField = {
+type CourseField = {
   course: Course;
   onEdit: () => void;
   onDelete: (id: number|string) => void;
+  editingEnroll: boolean;
+  enrolled: boolean;
+  onToggleEnroll: ()=>void; // call either enroll or unenroll update methods
 }
 
-export default function CourseCard({course, onEdit, onDelete}: CourseField) {
+export default function CourseCard({course, onEdit, onDelete, editingEnroll, enrolled, onToggleEnroll}: CourseField) {
 //  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
@@ -36,7 +39,18 @@ export default function CourseCard({course, onEdit, onDelete}: CourseField) {
           >
             Go
           </button>
-          <button
+
+          { // 1 button enroll/unenroll depending on current status in enroll editing mode, 
+          // or 2 buttons edit/delete in default mode
+          editingEnroll? (<button
+            type="button"
+            id="wd-enroll-or-unenroll"
+            className={`ms-2 rounded px-3 py-1.5 text-sm font-medium text-white ${enrolled ? "bg-red-600" : "bg-green-600"}`}
+            onClick={(e) => { e.preventDefault(); onToggleEnroll?.(); }}  // preventDefault: the card is inside a clickable <Link>
+          >
+            {enrolled ? "Unenroll" : "Enroll"}</button>
+            ) : (
+          <><button
             type="button"
             id="wd-edit-course-click"
             className="ms-2 inline-flex items-center justify-center rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
@@ -57,9 +71,9 @@ export default function CourseCard({course, onEdit, onDelete}: CourseField) {
             }}
           >
             Delete
-          </button>
+          </button></>)}
+
         </div>
       </Link>
-    </div>
-  );
-}
+
+</div>);}
