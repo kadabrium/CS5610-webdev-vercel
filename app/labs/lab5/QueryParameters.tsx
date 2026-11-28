@@ -2,7 +2,7 @@
 import { useState } from "react";
 //import { useParams } from "next/navigation";
 
-const HTTP_SERVER: string|undefined = process.env.NEXT_PUBLIC_HTTP_SERVER;
+import { HTTP_SERVER } from "@/lib/httpServer";
 
 export default function QueryParameters() {
   const [a, setA] = useState("34");  

@@ -1,7 +1,7 @@
 "use client";                     
 import { useState } from "react";
 
-const HTTP_SERVER: string|undefined = process.env.NEXT_PUBLIC_HTTP_SERVER;   
+import { HTTP_SERVER } from "@/lib/httpServer";
 
 export default function PathParameters() {
   const [a, setA] = useState("34");  

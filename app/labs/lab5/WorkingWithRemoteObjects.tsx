@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react";
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+import { HTTP_SERVER } from "@/lib/httpServer";
 
 
 const ASSIGNMENT_API_URL = `${HTTP_SERVER}/lab5/assignment`;
