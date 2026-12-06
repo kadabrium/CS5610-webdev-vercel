@@ -1,6 +1,5 @@
 "use client";
 import CourseCard from "./CourseCard";
-//import * as db from "../database";
 import { useState, useEffect } from "react";
 import {
   CoursesStore, emptyCourse, useCoursesStore, type Course,
@@ -77,12 +76,13 @@ export default function Dashboard() {
   const enrolledIds = new Set(courses.map((c) => c._id));
   // action handle itself is passed to coursecard button
   const perCourseToggleEnroll = async (c: Course) => {
+    if (!currentUser?._id) return;
     if (enrolledIds.has(c._id)) {
-      await client.unenrollFromCourse(c._id);
+      await client.unenrollFromCourse(currentUser?._id, c._id);
       deleteCourse(c._id);   
     } 
     else {
-      await client.enrollIntoCourse(c._id);
+      await client.enrollIntoCourse(currentUser?._id, c._id);
       addCourse(c);
     }
   };

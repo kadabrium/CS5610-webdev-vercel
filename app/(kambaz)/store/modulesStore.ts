@@ -1,6 +1,5 @@
 "use client";
 import { create } from "zustand";
-import modulesJson from "../database/modules.json";
 
 export type Lesson = {
   _id: string;

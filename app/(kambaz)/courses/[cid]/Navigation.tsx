@@ -18,134 +18,24 @@ const LINKS = [
 export default function CourseNavigation({ cid }: { cid: string }) {
   const pathname = usePathname() ?? "";
   const inCourse = pathname.startsWith(`/courses/${cid}`);
- /* const home = `/courses/${cid}/home`;
-  const modules = `/courses/${cid}/modules`;
-  const assignments = `/courses/${cid}/assignments`;*/
 
-  return ( 
-    <div id="wd-courses-navigation" className="wd list-group rounded-none text-lg">
+  return (<div id="wd-courses-navigation" className="wd list-group rounded-none text-lg">
 
-      {LINKS.map( ({ segment, id, label }) => {
-        const href = `/courses/${cid}/${segment}`;
-        const active = inCourse? 
-          (pathname === href || (segment !== "home" && pathname.startsWith(href))) 
-          : (segment === "home");
+    {LINKS.map( ({ segment, id, label }) => {
+      const href = `/courses/${cid}/${segment}`;
+      const active = inCourse? 
+        (pathname === href || (segment !== "home" && pathname.startsWith(href))) 
+        : (segment === "home");
 
-        return (
-          <Link key={id} href={href} id={id}
-            className={ active? 
-              "list-group-item active border-0" : "list-group-item border-0 text-red-600"
-            }> {label} </Link>
-        );
-      })}
+      return (
+        <Link key={id} href={href} id={id}
+          className={ active? 
+            "list-group-item active border-0" : "list-group-item border-0 text-red-600"
+          }> {label} </Link>
+      );
+    })}
 
 
-    </div>
-  );
-}
+</div>);}
 
-  /*return (
-    <div id="wd-courses-navigation" className="wd list-group rounded-none text-lg">
-  
-      <Link
-        href={home}
-        id="wd-course-home-link"
-        className={
-          pathname === home
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Home
-      </Link>
-
-      <Link
-        href={modules}
-        id="wd-course-modules-link"
-        className={
-          pathname === modules
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Modules
-      </Link>
-
-
-      <Link
-        href={assignments}
-        id="wd-course-assignments-link"
-        className={
-          pathname === assignments || pathname.startsWith(assignments + "/")
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Assignments
-      </Link>
-
-      <Link
-        href={`/courses/${cid}/piazza`}
-        id="wd-course-piazza-link"
-        className={
-          pathname === `/courses/${cid}/piazza`
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Piazza
-      </Link>
-
-      <Link
-        href={`/courses/${cid}/zoom`}
-        id="wd-course-zoom-link"
-        className={
-          pathname === `/courses/${cid}/zoom`
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Zoom
-      </Link>
-
-
-      <Link
-        href={`/courses/${cid}/quizzes`}
-        id="wd-course-quizzes-link"
-        className={
-          pathname === `/courses/${cid}/quizzes`
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Quizzes
-      </Link>
-
-      <Link
-        href={`/courses/${cid}/grades`}
-        id="wd-course-grades-link"
-        className={
-          pathname === `/courses/${cid}/grades`
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        Grades
-      </Link>
-
-      <Link
-        href={`/courses/${cid}/people/table`}
-        id="wd-course-people-link"
-        className={
-          pathname === `/courses/${cid}/people/table`
-            ? "list-group-item active border-0"
-            : "list-group-item border-0 text-red-600"
-        }
-      >
-        People
-      </Link>
-      <Link href={home} id="wd-course-ai-link" className="list-group-item border-0 text-red-600">Sample</Link>
-    </div>
-  );
-
-  */
+ 

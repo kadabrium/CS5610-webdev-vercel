@@ -1,8 +1,5 @@
 "use client";
 import { create } from "zustand";
-import enrollJson from "../database/enrollments.json";
-//import { StaticPrefetchDisabled } from "next/dist/shared/lib/app-router-types";
-//import { enrollments } from "../database";
 
 export type UserEnrollData = { "_id": string, "user": string, "course": string };
 
@@ -16,7 +13,7 @@ export type EnrollStore = {
 }
 
 export const useEnrollStore = create<EnrollStore>((set) => ({
-  enrollments: enrollJson as UserEnrollData[],
+  enrollments: [], // loaded from backend
   setEnrollments: (enrollments: UserEnrollData[]) => set((state) => ({ ...state, enrollments })),
 
   enroll: (userId: string, cid: string) => 

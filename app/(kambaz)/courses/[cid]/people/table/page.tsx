@@ -2,18 +2,17 @@
 import { FaUserCircle } from "react-icons/fa";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
-import { useEnrollStore, EnrollStore, type UserEnrollData } from "@/app/(kambaz)/store/enrollmentsStore";
 import * as client from "@/app/(kambaz)/account/client";
 import * as courseClient from "../../../client"
 import { User } from "@/app/(kambaz)/account/AccountContext";
 import axios from "axios";
 
-export default function PeopleTable() {
+export default function PeopleTablePage() {
   const { cid } = useParams();
 
-  const enrolls: UserEnrollData[] = useEnrollStore((store: EnrollStore) => store.enrollments);
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  
+  const [enrolledUsers, setEnrolledUsers] = useState<User[]>([]);
+
   useEffect(() => {
     const loadAllUsers = async () => {
       try {
@@ -31,8 +30,7 @@ export default function PeopleTable() {
 
     const loadEnrolls = async () => {
       try {
-        const enrollments = await courseClient.listEnrollmentsForCourse(cid as string);
-        useEnrollStore.getState().setEnrollments(enrollments);
+        if (cid && typeof cid == "string") { setEnrolledUsers(await courseClient.findUsersForCourse(cid)); }
       } 
       catch (error) {
         if (axios.isAxiosError<{message: string}>(error)) {
@@ -42,13 +40,7 @@ export default function PeopleTable() {
       }
     };
     loadEnrolls();
-  }, []);
-
-  const enrolled = allUsers.filter((usr) =>
-    enrolls.some(
-      (enrollment) => enrollment.user === usr._id && enrollment.course === cid,
-    ),
-  );
+  }, [cid]);
 
   return (
     <div id="wd-people-table" className="overflow-x-auto">
@@ -64,7 +56,7 @@ export default function PeopleTable() {
           </tr>
         </thead>
         <tbody>
-          {enrolled.map((user) => (
+          {enrolledUsers.map((user) => (
             <tr key={user._id} className="odd:bg-neutral-50">
               <td className="wd-full-name p-2 text-nowrap">
                 <FaUserCircle className="me-2 inline align-middle text-3xl text-neutral-500" />
@@ -81,83 +73,14 @@ export default function PeopleTable() {
           <tr className="odd:bg-neutral-50">
             <td className="p-2 text-nowrap">
               <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Tony Stark
+              Ryan Dahl (Old Placeholder)
             </td>
             <td className="p-2">001234561S</td>
             <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
+            <td className="p-2">TA</td>
             <td className="p-2">2020-10-01</td>
             <td className="p-2">10:21:32</td>
           </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Bruce Wayne
-            </td>
-            <td className="p-2">001234562S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2020-11-02</td>
-            <td className="p-2">23:32:23</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Steve Rogers
-            </td>
-            <td className="p-2">001234563S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2020-10-02</td>
-            <td className="p-2">13:21:32</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Natasha Romanoff
-            </td>
-            <td className="p-2">001234564S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">TA</td>
-            <td className="p-2">2020-11-05</td>
-            <td className="p-2">11:22:33</td>
-          </tr>
-
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Tim Berners
-            </td>
-            <td className="p-2">001024564S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">TA</td>
-            <td className="p-2">1980-11-05</td>
-            <td className="p-2">11:22:33</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Claude Shannon
-            </td>
-            <td className="p-2">002048564S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">TA</td>
-            <td className="p-2">2025-11-05</td>
-            <td className="p-2">11:22:33</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap">
-              <FaUserCircle className="me-2 inline text-4xl text-neutral-500" />
-              Ryan Dahl
-            </td>
-            <td className="p-2">008192564S</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">Instructor</td>
-            <td className="p-2">2009-11-05</td>
-            <td className="p-2">11:22:33</td>
-          </tr>
-
-
           <tr className="odd:bg-neutral-50">
             <td className="p-2 text-nowrap"><FaUserCircle className="me-2 inline text-4xl text-neutral-500" />Jane Sample</td>
             <td className="p-2">sample001</td>
@@ -166,22 +89,7 @@ export default function PeopleTable() {
             <td className="p-2">2024-05-13</td>
             <td className="p-2">01:00:00</td>
           </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap"><FaUserCircle className="me-2 inline text-4xl text-neutral-500" />Alex Sample</td>
-            <td className="p-2">sample002</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2024-05-13</td>
-            <td className="p-2">02:00:00</td>
-          </tr>
-          <tr className="odd:bg-neutral-50">
-            <td className="p-2 text-nowrap"><FaUserCircle className="me-2 inline text-4xl text-neutral-500" />Sam Sample</td>
-            <td className="p-2">sample003</td>
-            <td className="p-2">S101</td>
-            <td className="p-2">STUDENT</td>
-            <td className="p-2">2024-05-13</td>
-            <td className="p-2">03:00:00</td>
-          </tr>
+          
         </tbody>
       </table>
     </div>

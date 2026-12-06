@@ -1,6 +1,5 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode, Context } from "react";
-import usersJson from "../database/users.json";
 
 export type User = {
     "_id": string,

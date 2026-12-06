@@ -14,6 +14,11 @@ export const fetchAllCourses = async () => {
   return data as Course[];
 };
 
+export const findCourseById = async (courseId: string) => {
+  const { data } = await axios.get(`${COURSES_API}/${courseId}`);
+  return data;
+};
+
 export const findMyCourses = async () => {
   const { data } = await axiosWithCredentials.get(`${USERS_API}/current/courses`);
   return data as Course[];
@@ -90,8 +95,28 @@ export const listEnrollmentsForCourse = async (courseId: string) => {
   const { data } = await axios.get(`${COURSES_API}/${courseId}/enrollments`);
   return data;
 };
-export const enrollIntoCourse = async (courseId: string) =>
+/*export const enrollIntoCourse = async (courseId: string) =>
   (await axiosWithCredentials.post(`${USERS_API}/current/courses/${courseId}`)).data;
 
 export const unenrollFromCourse = async (courseId: string) =>
   (await axiosWithCredentials.delete(`${USERS_API}/current/courses/${courseId}`)).data;
+*/
+
+export const enrollIntoCourse = async (userId: string, courseId: string) => {
+  const response = await axiosWithCredentials.post(
+    `${USERS_API}/${userId}/courses/${courseId}`,
+  );
+  return response.data;
+};
+
+export const unenrollFromCourse = async (userId: string, courseId: string) => {
+  const response = await axiosWithCredentials.delete(
+    `${USERS_API}/${userId}/courses/${courseId}`,
+  );
+  return response.data;
+};
+
+export const findUsersForCourse = async (courseId: string) => {
+  const response = await axios.get(`${COURSES_API}/${courseId}/users`);
+  return response.data;
+};

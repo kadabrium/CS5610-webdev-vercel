@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import Link from "next/link";
 import AssignmentItem from "./AssignmentItem";
 import { FaPlus, FaSearch } from "react-icons/fa";
-//import * as db from "../../../database";
 import { useAsmStore, type AsmItemData, type AsmStore } from "@/app/(kambaz)/store/assignmentStore";
 import AsmItemButtons from "./AsmItemButtons";
 import * as client from "../../client"

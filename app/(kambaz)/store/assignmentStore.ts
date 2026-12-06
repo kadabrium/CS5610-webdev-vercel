@@ -1,6 +1,5 @@
 "use client";
 import { create } from "zustand";
-import asmJson from "../database/assignments.json";
 
 export type AsmItemData = {
     "_id": string;
@@ -11,7 +10,6 @@ export type AsmItemData = {
     "due"?: string;
     available?: string;
 };
-//(typeof asmJson)[number];
 
 export type AsmStore = {
     asms: AsmItemData[];
@@ -23,7 +21,7 @@ export type AsmStore = {
 }
 
 export const useAsmStore = create<AsmStore>((set) => ({
-  asms: [], // loaded from backend with useeffect //asmJson as AsmItemData[],
+  asms: [], // loaded from backend with useeffect
 
   setAssignments: (asms: AsmItemData[]) => set({ asms }),
  
