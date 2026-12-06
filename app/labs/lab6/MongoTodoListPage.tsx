@@ -80,16 +80,16 @@ export default function MongoTodoListPage() {
           onChange={(e) => updateTodo({ ...todo, completed: e.target.checked })} />
         
         <button className="rounded bg-neutral-200 px-2 py-0.5 text-xs" onClick={()=> setShowing(todo)}>
-          Show Details</button>
+          By id</button>
 
-        <TiDelete onClick={() => deleteTodo(todo)} id="wd-delete-todo"
-          className="cursor-pointer text-2xl text-red-600" />
+        <button onClick={() => deleteTodo(todo)} id="wd-delete-todo"
+          className="rounded bg-red-200 px-2 py-0.5 text-xs">Delete</button>
         
       </li>
     ))}
     </ul>
     {showing? <p> { JSON.stringify(showing) }</p> : <></>}
-    
+
     <button id="wd-lab6-post-test" className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" 
       onClick={postExample}>Post</button>
     {errorMessage && (
