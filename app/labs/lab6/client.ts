@@ -31,10 +31,11 @@ export const removeTodo = async (todo: TodoItem) => {
   return response.data;
 };
 
-export const createNewTodo = async () => {
+
+/*export const createNewTodo = async () => {
   const response = await axios.post(`${TODOS_API}/create`);
   return response.data;
-};
+};*/
 
 export const postNewTodo = async (todo: Omit<TodoItem, "_id"|"id">) => {
   const response = await axios.post(TODOS_API, todo);

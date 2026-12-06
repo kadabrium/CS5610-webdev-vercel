@@ -53,20 +53,26 @@ export default function MongoTodoListPage() {
     setTodos(todos.map((t) => (t._id === todo._id ? { ...t, completed: !t.completed } : t)));
   };
 
-  
+  const postExample = async () => {
+    setTodos(await client.postNewTodo({
+      title: "Post example", 
+      "description": "General post route",
+      completed: false
+    }));
+  }
 
   return (<div>
     <button id="wd-lab6-fetch-todos" className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" 
       onClick={fetchTodos}>Find All</button>
     <button id="wd-lab6-fetch-completed" className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" 
       onClick={fetchCompleted}>Find Completed</button>
-    <FaPlusCircle id="wd-post-todo" className="cursor-pointer text-blue-600" 
-      onClick={postNewTodo}/><br/>
+    <button id="wd-post-todo" className="rounded bg-green-600 px-3 py-1.5 text-sm text-white" 
+      onClick={postNewTodo}>Create</button><br/>
     <input type="text" defaultValue="New Todo" onChange={(e)=> {setTitle(e.target.value)}}/>
 
     <ul>
     {todos.map((todo) => (
-      <li className="mb-1 flex flex-wrap items-center gap-2 rounded border border-neutral-200 px-2 py-1" key={todo._id}>
+      <li className="mb-1 flex flex-wrap gap-2 rounded border border-neutral-200 px-2 py-1" key={todo._id}>
 
         <span className={todo.completed ? "line-through" : ""}>{todo.title}</span>
 
@@ -84,6 +90,8 @@ export default function MongoTodoListPage() {
     </ul>
     {showing? <p> { JSON.stringify(showing) }</p> : <></>}
     
+    <button id="wd-lab6-post-test" className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white" 
+      onClick={postExample}>Post</button>
     {errorMessage && (
       <p id="wd-todo-error-message" className="rounded bg-red-100 px-3 py-2 text-red-800">
         {errorMessage}
