@@ -46,3 +46,9 @@ export const toggleCompleted = async (todo: TodoItem) => {
   const response = await axios.patch(`${TODOS_API}/${todo._id}/toggle`);
   return response.data;
 };
+
+// general update placeholder (no edit field in page)
+export const updateTodo = async (todo: TodoItem) => {
+  const response = await axios.put(`${TODOS_API}/${todo._id}`, todo);
+  return response.data;
+};
