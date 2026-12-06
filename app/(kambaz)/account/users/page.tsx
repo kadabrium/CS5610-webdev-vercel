@@ -63,8 +63,7 @@ export default function Users() {
     setUsers([...users, user]);
   };
 
-  return (
-    <div id="wd-account-users">
+  return (<div id="wd-account-users">
       <button onClick={() => void createUser()} type="button" className="wd-add-people float-end rounded bg-red-600 px-3 py-1.5 text-sm text-white">
         <FaPlus className="me-2 inline" />
         Users
@@ -81,6 +80,4 @@ export default function Users() {
         <option value="ADMIN">Administrators</option>
       </select>
       <PeopleTable users={users} fetchUsers={() => void fetchUsers()} />
-    </div>
-  );
-}
+</div>);}

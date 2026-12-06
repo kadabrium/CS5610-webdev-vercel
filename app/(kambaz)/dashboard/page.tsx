@@ -52,7 +52,8 @@ export default function Dashboard() {
   const [course, setCourse] = useState<Course>(emptyCourse);
   const addCourse = useCoursesStore((state) => state.addCourse);
   const onAddCourse = async () => {
-    const newCourse = await client.createCourse(course);
+    const newCourse = currentUser? 
+      await client.createCourse(course) : await client.createUnlogged(course);
     addCourse(newCourse);
     setAllCourses((prev) => [...prev, newCourse]);
   };
