@@ -1,6 +1,5 @@
 import Users from "@/app/(kambaz)/account/users/page";
 import Environment from "./Environment";
-import HttpClient from "./HttpClient";
 import MongoTodoListPage from "./MongoTodoListPage";
 
 import { HTTP_SERVER as backend } from "@/lib/httpServer";
